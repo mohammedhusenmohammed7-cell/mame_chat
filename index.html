@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ihsan Chat | ኢህሳን ቻት</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #061412;
+      --bg-card: #0c221e;
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.35);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --text-main: #f3f7f6;
+      --text-muted: #8ea9a2;
+      --border: rgba(255, 255, 255, 0.08);
+      --danger: #ef4444;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif;
+      background: radial-gradient(circle at top, #0d332c 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: rgba(6, 20, 18, 0.88);
+      position: relative;
+      padding-bottom: 84px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(6, 20, 18, 0.92); backdrop-filter: blur(14px);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 16px var(--primary-glow);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .brand-text h1 { font-size: 17px; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 11px; color: var(--gold); font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+      padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .coin-pill {
+      background: var(--gold-soft); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--gold);
+      padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Pages */
+    .page { display: none; padding: 16px; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Categories */
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; padding: 8px 14px; border-radius: 99px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--primary); color: #031510; border-color: var(--primary); }
+
+    /* Room Cards */
+    .room-card {
+      background: linear-gradient(145deg, var(--bg-card), #081815);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 15px; margin-bottom: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .room-card:active { transform: scale(0.98); }
+    .room-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge-live {
+      background: rgba(239, 68, 68, 0.16); color: #ff6b6b;
+      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 6px; height: 6px; background: #ef4444; border-radius: 50%; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .room-cat { font-size: 11px; color: var(--primary); font-weight: 600; }
+    .room-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.35; }
+    .room-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+    .btn-join {
+      background: rgba(16, 185, 129, 0.15); color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35); padding: 6px 14px;
+      border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Active Room Stage */
+    .room-stage-modal {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at top, #0f3d34 0%, #040e0c 70%);
+      max-width: 440px; margin: 0 auto; flex-direction: column;
+      justify-content: space-between; padding: 16px;
+    }
+    .room-stage-modal.open { display: flex; }
+    .stage-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .stage-title h2 { font-size: 16px; margin-bottom: 2px; }
+    .stage-title p { font-size: 11px; color: var(--gold); }
+    .btn-leave {
+      background: rgba(239, 68, 68, 0.2); color: #ff7b7b;
+      border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 12px;
+      border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Seats */
+    .host-zone { display: flex; justify-content: center; margin: 12px 0 6px; }
+    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; margin: 6px 0; }
+    .seat { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .seat-circle {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center; font-size: 21px; position: relative;
+    }
+    .seat.occupied .seat-circle {
+      border: 2px solid var(--primary);
+      background: linear-gradient(135deg, #0d3a30, #071f1a);
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .seat.host .seat-circle {
+      width: 68px; height: 68px; border: 2.5px solid var(--gold);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); font-size: 26px;
+    }
+    .seat-mic-badge {
+      position: absolute; bottom: -2px; right: -2px;
+      background: #0b241f; border: 1px solid var(--border);
+      width: 20px; height: 20px; border-radius: 50%; font-size: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .seat-name {
+      font-size: 11px; color: var(--text-muted); text-align: center;
+      max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .seat.occupied .seat-name { color: var(--text-main); font-weight: 600; }
+
+    /* Audience / Listeners Bar (Off-seat participants) */
+    .audience-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .audience-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .audience-chip-row {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .audience-chip-row::-webkit-scrollbar { display: none; }
+    .aud-chip {
+      flex-shrink: 0; font-size: 11px; padding: 4px 8px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--text-main);
+    }
+
+    /* Stage Chat */
+    .stage-chat {
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      border-radius: var(--radius-md); height: 120px; overflow-y: auto;
+      padding: 10px; margin: 8px 0; font-size: 12px;
+    }
+    .chat-msg { margin-bottom: 6px; line-height: 1.4; }
+    .chat-msg strong { color: var(--primary); margin-right: 4px; }
+    .stage-controls { display: flex; gap: 6px; align-items: center; }
+    .chat-input {
+      flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+      color: #fff; padding: 10px 12px; border-radius: 99px; font-size: 12px; outline: none;
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--bg-card);
+      border: 1px solid var(--border); color: #fff; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-btn.primary { background: var(--primary); color: #031510; }
+    .icon-btn.gold { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .progress-track { width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); border-radius: 99px; transition: width 0.3s ease; }
+    .btn-full {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #02140f; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1000; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-sim {
+      padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--text-main);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .input-group { margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .stat-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-box small { color: var(--text-muted); font-size: 10px; display: block; }
+    .stat-box h3 { font-size: 17px; margin-top: 4px; color: var(--primary); }
+    .stat-box h3.gold { color: var(--gold); }
+    .stat-box .sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .ratio-row { display: flex; justify-content: space-between; font-size: 11px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .ratio-row:last-child { border-bottom: none; }
+    .notice-pill {
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #a7f3d0; padding: 8px 10px; border-radius: 10px; font-size: 11px; margin-bottom: 10px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: rgba(6, 20, 18, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex;
+      justify-content: space-around; padding: 10px 6px 14px; z-index: 60;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text-muted); font-size: 10px; font-weight: 600;
+      background: none; border: none; cursor: pointer;
+    }
+    .nav-item span.ico { font-size: 20px; }
+    .nav-item.active { color: var(--primary); }
+
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #031510; padding: 9px 16px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; z-index: 200; display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">🌙</div>
+      <div class="brand-text">
+        <h1>Ihsan Chat</h1>
+        <span data-am="ኢህሳን ቻት • የቁርአን እና እውቀት መድረክ" data-en="Voice • Video • Learning">ኢህሳን ቻት • የቁርአን እና እውቀት መድረክ</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
+      <div class="coin-pill">🪙 <span id="headerPoints">2400</span></div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- PAGE 1: ROOMS -->
+  <main id="page-rooms" class="page active">
+    <div class="categories">
+      <button class="cat-pill active" onclick="filterRooms('all', this)" data-am="ሁሉም" data-en="All">ሁሉም</button>
+      <button class="cat-pill" onclick="filterRooms('quran', this)" data-am="ቁርአን ቂርአት" data-en="Quran Recitation">ቁርአን ቂርአት</button>
+      <button class="cat-pill" onclick="filterRooms('edu', this)" data-am="ትምህርት" data-en="Education">ትምህርት</button>
+      <button class="cat-pill" onclick="filterRooms('game', this)" data-am="ጨዋታና ውይይት" data-en="Games & Chat">ጨዋታና ውይይት</button>
+    </div>
+    <div id="roomsList"></div>
+  </main>
+
+  <!-- PAGE 2: CREATE ROOM -->
+  <section id="page-create" class="page">
+    <div class="card">
+      <div class="card-title">🎖 <span data-am="የሌቭል እድገትዎ (Level Progress)" data-en="Your Level Progress">የሌቭል እድገትዎ (Level Progress)</span></div>
+      <p style="font-size: 12px; color: var(--text-muted);" id="levelText">Level 2 • 900 / 1,500 XP</p>
+      <div class="progress-track"><div class="progress-fill" id="xpBar" style="width: 60%;"></div></div>
+      <p style="font-size: 11px; color: var(--gold);" data-am="የራስዎን የቀጥታ ክፍል ለመክፈት Level 3 (1,500 XP) መድረስ አለብዎት።" data-en="Reach Level 3 (1,500 XP) to unlock creating your own live room.">
+        የራስዎን የቀጥታ ክፍል ለመክፈት Level 3 (1,500 XP) መድረስ አለብዎት።
+      </p>
+      <button class="btn-full btn-outline" onclick="addTestXP()" data-am="+300 XP ለሙከራ ጨምር" data-en="+300 XP Test Boost">+300 XP ለሙከራ ጨምር</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎙 <span data-am="አዲስ የቀጥታ ክፍል ፍጠር" data-en="Create New Live Room">አዲስ የቀጥታ ክፍል ፍጠር</span></div>
+      <div class="input-group">
+        <label data-am="የክፍሉ ርዕስ" data-en="Room Title">የክፍሉ ርዕስ</label>
+        <input type="text" id="newRoomTitle" placeholder="ምሳሌ፡ ሱረቱል ካህፍ ተፍሲር" />
+      </div>
+      <div class="input-group">
+        <label data-am="ምድብ" data-en="Category">ምድብ</label>
+        <select id="newRoomCat">
+          <option value="quran">ቁርአን ቂርአት / Quran</option>
+          <option value="edu">ትምህርት / Education</option>
+          <option value="game">ጨዋታና ውይይት / Games & Chat</option>
+        </select>
+      </div>
+      <button class="btn-full btn-primary" id="btnCreateRoom" onclick="createRoom()" data-am="🔒 ሌቭል 3 ይጠይቃል" data-en="🔒 Locked (Requires Level 3)">🔒 ሌቭል 3 ይጠይቃል</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: PUBLIC WALLET -->
+  <section id="page-wallet" class="page">
+    <div class="stats-row">
+      <div class="stat-box">
+        <small data-am="ያለዎት ፖይንት" data-en="Available Points">ያለዎት ፖይንት</small>
+        <h3 class="gold" id="walletPoints">2,400</h3>
+      </div>
+      <div class="stat-box">
+        <small data-am="በብር (ETB)" data-en="Value (ETB)">በብር (ETB)</small>
+        <h3 id="walletBirr">240.0 ETB</h3>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💸 <span data-am="ገንዘብ ማውጫ (Telebirr / CBE Birr)" data-en="Withdraw Cash">ገንዘብ ማውጫ (Telebirr / CBE Birr)</span></div>
+      <div class="notice-pill" data-am="የህዝብ ምንዛሬ ህግ፡ 1,000 ፖይንት = 100 ብር • ዝቅተኛ 500 ፖይንት • የማውጫ አገልግሎት ክፍያ 5%" data-en="Public Rule: 1,000 pts = 100 ETB • Min 500 pts • 5% service fee">
+        የህዝብ ምንዛሬ ህግ፡ 1,000 ፖይንት = 100 ብር • ዝቅተኛ 500 ፖይንት • የማውጫ አገልግሎት ክፍያ 5%
+      </div>
+      <div class="input-group">
+        <label data-am="የመክፈያ ዘዴ" data-en="Payment Method">የመክፈያ ዘዴ</label>
+        <select id="payMethod">
+          <option value="Telebirr">Telebirr (ቴሌብር)</option>
+          <option value="CBE Birr">CBE Birr (ሲቢኢ ብር)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label data-am="ስልክ ቁጥር" data-en="Phone Number">ስልክ ቁጥር</label>
+        <input type="tel" id="payPhone" placeholder="09xxxxxxxx" />
+      </div>
+      <div class="input-group">
+        <label data-am="የሚወጣ ፖይንት (ዝቅተኛ 500)" data-en="Points to Withdraw (Min 500)">የሚወጣ ፖይንት (ዝቅተኛ 500)</label>
+        <input type="number" id="withdrawAmount" value="500" />
+      </div>
+      <button class="btn-full btn-gold" onclick="withdrawPoints()" data-am="ጥያቄ ላክ" data-en="Request Withdrawal">ጥያቄ ላክ</button>
+    </div>
+  </section>
+
+  <!-- PAGE 4: OWNER REVENUE -->
+  <section id="page-owner" class="page">
+    <div class="card">
+      <div class="card-title">🔒 <span data-am="የባለቤት ገቢ ዳሽቦርድ (Internal Only)" data-en="Owner Revenue Dashboard (Internal)">የባለቤት ገቢ ዳሽቦርድ (Internal Only)</span></div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;" data-am="እነዚህ ፐርሰንቶች ከተጠቃሚ ዋሌት ተለይተው ለአስተዳዳሪው ብቻ የሚታዩ ናቸው።" data-en="These internal commission splits are kept strictly separate from public withdrawal rules.">
+        እነዚህ ፐርሰንቶች ከተጠቃሚ ዋሌት ተለይተው ለአስተዳዳሪው ብቻ የሚታዩ ናቸው።
+      </p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <small data-am="የስጦታ ኮሚሽን (30%)" data-en="Gift Commission (30%)">የስጦታ ኮሚሽን (30%)</small>
+          <h3 id="revGifts">0.0 ETB</h3>
+          <div class="sub" id="subGifts">Host 70%: 0.0 ETB</div>
+        </div>
+        <div class="stat-box">
+          <small data-am="የፖይንት ሽያጭ ትርፍ (28.5%)" data-en="Coin Margin (28.5%)">የፖይንት ሽያጭ ትርፍ (28.5%)</small>
+          <h3 id="revCoins">0.0 ETB</h3>
+          <div class="sub" id="subCoins">Gross Sales: 0 ETB</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <small data-am="የማስታወቂያ ድርሻ (50/50)" data-en="Ad Revenue (50% Share)">የማስታወቂያ ድርሻ (50/50)</small>
+          <h3 id="revAds">0.0 ETB</h3>
+          <div class="sub" id="subAds">Partner 50%: 0.0 ETB</div>
+        </div>
+        <div class="stat-box">
+          <small data-am="የማውጫ ክፍያ (5%)" data-en="Withdrawal Fee (5%)">የማውጫ ክፍያ (5%)</small>
+          <h3 id="revFee">0.0 ETB</h3>
+          <div class="sub" id="subFee">Paid Out: 0.0 ETB</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <small data-am="ጠቅላላ የአፕ ባለቤት ትርፍ" data-en="Total Owner Net Revenue">ጠቅላላ የአፕ ባለቤት ትርፍ</small>
+        <h3 class="gold" id="revTotal">0.0 ETB</h3>
+      </div>
+      <div style="margin-top: 12px;">
+        <div class="ratio-row"><span data-am="የስጦታ ክፍፍል" data-en="Gift Split">የስጦታ ክፍፍል</span><strong>30% Owner / 70% Host</strong></div>
+        <div class="ratio-row"><span data-am="የፖይንት ሽያጭ ትርፍ" data-en="Coin Sales Margin">የፖይንት ሽያጭ ትርፍ</span><strong>28.5% Owner Margin</strong></div>
+        <div class="ratio-row"><span data-am="ማስታወቂያ ክፍፍል" data-en="Ad Share">ማስታወቂያ ክፍፍል</span><strong>50% Owner / 50% Host</strong></div>
+        <div class="ratio-row"><span data-am="የማውጫ አገልግሎት ክፍያ" data-en="Withdrawal Fee">የማውጫ አገልግሎት ክፍያ</span><strong>5% Fee</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 <span data-am="የገቢ ሙከራ (Simulate Revenue Events)" data-en="Simulate Revenue Events">የገቢ ሙከራ (Simulate Revenue Events)</span></div>
+      <div class="sim-grid">
+        <button class="btn-sim" onclick="simulateCoinSale(1000)">+1,000 pts Sale (100 ETB)</button>
+        <button class="btn-sim" onclick="simulateAdPayout(200)">+200 ETB Ad (50/50)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE ROOM STAGE OVERLAY WITH SEATS + AUDIENCE STRIP -->
+  <div id="roomStage" class="room-stage-modal">
+    <div>
+      <div class="stage-header">
+        <div class="stage-title">
+          <h2 id="stageTitle">Room Title</h2>
+          <p id="stageCat">Host: @ustaz_ahmed</p>
+        </div>
+        <button class="btn-leave" onclick="closeRoom()" data-am="ውጣ" data-en="Leave">ውጣ</button>
+      </div>
+
+      <div class="host-zone">
+        <div class="seat occupied host">
+          <div class="seat-circle">🧔‍♂️<div class="seat-mic-badge">🎙</div></div>
+          <div class="seat-name" id="hostSeatName">Host</div>
+        </div>
+      </div>
+
+      <div class="seats-grid" id="seatsGrid"></div>
+
+      <!-- Audience / Off-seat Listeners -->
+      <div class="audience-box">
+        <div class="audience-top">
+          <span data-am="🎧 ተከታታዮች / አድማጮች (ከወንበር ውጭ)" data-en="🎧 Audience / Listeners (Off-Seat)">🎧 ተከታታዮች / አድማጮች (ከወንበር ውጭ)</span>
+          <strong id="audienceCount" style="color: var(--primary);">0</strong>
+        </div>
+        <div class="audience-chip-row" id="audienceChips"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage-chat" id="stageChat">
+        <div class="chat-msg"><strong>System:</strong> <span data-am="ወንበር ሳይዙም ፕሮግራሙን መከታተል፣ መጻፍና ስጦታ መላክ ይችላሉ!" data-en="You can listen, chat, and gift even without taking a seat!">ወንበር ሳይዙም ፕሮግራሙን መከታተል፣ መጻፍና ስጦታ መላክ ይችላሉ!</span></div>
+      </div>
+
+      <div class="stage-controls">
+        <button class="icon-btn" id="micToggleBtn" onclick="toggleMyMic()" title="Mute/Unmute">🎙</button>
+        <button class="icon-btn gold" onclick="raiseHand()" title="Raise Hand">✋</button>
+        <button class="icon-btn gold" onclick="sendGift(100)" title="Send 100pt Gift">🎁</button>
+        <input type="text" id="chatInput" class="chat-input" placeholder="መልዕክት ይጻፉ..." />
+        <button class="icon-btn primary" onclick="sendChatMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('rooms', this)"><span class="ico">🏠</span><span data-am="ክፍሎች" data-en="Rooms">ክፍሎች</span></button>
+    <button class="nav-item" onclick="switchTab('create', this)"><span class="ico">➕</span><span data-am="ፍጠር" data-en="Create">ፍጠር</span></button>
+    <button class="nav-item" onclick="switchTab('wallet', this)"><span class="ico">💰</span><span data-am="ዋሌት" data-en="Wallet">ዋሌት</span></button>
+    <button class="nav-item" onclick="switchTab('owner', this)"><span class="ico">📈</span><span data-am="ገቢ" data-en="Revenue">ገቢ</span></button>
+  </nav>
+</div>
+
+<script>
+  const PUBLIC_RULES = { POINTS_PER_BIRR: 10, MIN_WITHDRAW_PTS: 500, WITHDRAW_FEE_RATE: 0.05 };
+  const OWNER_RATES = { GIFT_COMMISSION: 0.30, COIN_MARGIN: 0.285, AD_OWNER_SHARE: 0.50 };
+
+  let lang = 'am';
+  let points = 2400;
+  let xp = 900;
+  let mySeatIndex = null;
+  let isMuted = false;
+  let inRoom = false;
+
+  const ledger = {
+    giftGrossETB: 0, giftOwnerETB: 0, giftHostETB: 0,
+    coinSalesGrossETB: 0, coinMarginOwnerETB: 0,
+    adGrossETB: 0, adOwnerETB: 0, adPartnerETB: 0,
+    withdrawPaidOutETB: 0, withdrawFeeOwnerETB: 0
+  };
+
+  let rooms = [
+    { id: 1, title: 'ሱረቱል ሙልክ ቂርአት እና ተፍሲር', cat: 'quran', host: 'Ustaz Ahmed', baseAudience: 39 },
+    { id: 2, title: 'የሞባይል አፕ አሰራር ትምህርት', cat: 'edu', host: 'Bilal Dev', baseAudience: 25 },
+    { id: 3, title: 'ኢስላማዊ ጥያቄና መልስ ጨዋታ', cat: 'game', host: 'Amina K.', baseAudience: 62 }
+  ];
+
+  let seats = [
+    { name: 'Fatima', icon: '🧕', occupied: true, muted: true },
+    { name: 'Yusuf', icon: '👨', occupied: true, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false },
+    { name: null, icon: '🪑', occupied: false, muted: false }
+  ];
+
+  const sampleListeners = ['Salma', 'Dawit', 'Hana', 'Omar', 'Meryem', 'Tariq'];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2600);
+  }
+
+  function updateWalletUI() {
+    document.getElementById('headerPoints').textContent = points;
+    document.getElementById('walletPoints').textContent = points.toLocaleString();
+    document.getElementById('walletBirr').textContent = (points / PUBLIC_RULES.POINTS_PER_BIRR).toFixed(1) + ' ETB';
+  }
+
+  function updateOwnerDashboard() {
+    document.getElementById('revGifts').textContent = ledger.giftOwnerETB.toFixed(1) + ' ETB';
+    document.getElementById('subGifts').textContent = `Host 70%: ${ledger.giftHostETB.toFixed(1)} ETB`;
+    document.getElementById('revCoins').textContent = ledger.coinMarginOwnerETB.toFixed(1) + ' ETB';
+    document.getElementById('subCoins').textContent = `Gross Sales: ${ledger.coinSalesGrossETB.toFixed(0)} ETB`;
+    document.getElementById('revAds').textContent = ledger.adOwnerETB.toFixed(1) + ' ETB';
+    document.getElementById('subAds').textContent = `Partner 50%: ${ledger.adPartnerETB.toFixed(1)} ETB`;
+    document.getElementById('revFee').textContent = ledger.withdrawFeeOwnerETB.toFixed(1) + ' ETB';
+    document.getElementById('subFee').textContent = `Paid Out: ${ledger.withdrawPaidOutETB.toFixed(1)} ETB`;
+    const total = ledger.giftOwnerETB + ledger.coinMarginOwnerETB + ledger.adOwnerETB + ledger.withdrawFeeOwnerETB;
+    document.getElementById('revTotal').textContent = total.toFixed(1) + ' ETB';
+  }
+
+  function sendGift(costPts) {
+    if (points < costPts) return showToast(lang === 'am' ? 'በቂ ፖይንት የለዎትም' : 'Not enough points');
+    points -= costPts;
+    const grossETB = costPts / PUBLIC_RULES.POINTS_PER_BIRR;
+    const ownerCut = grossETB * OWNER_RATES.GIFT_COMMISSION;
+    ledger.giftGrossETB += grossETB;
+    ledger.giftOwnerETB += ownerCut;
+    ledger.giftHostETB += (grossETB - ownerCut);
+    updateWalletUI();
+    updateOwnerDashboard();
+    const chat = document.getElementById('stageChat');
+    chat.innerHTML += `<div class="chat-msg"><strong>🎁 Gift:</strong> ${lang === 'am' ? `የ${costPts} ፖይንት ስጦታ ተልኳል!` : `Sent a ${costPts} pts gift!`}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function simulateCoinSale(ptsSold) {
+    const grossETB = ptsSold / PUBLIC_RULES.POINTS_PER_BIRR;
+    const marginETB = grossETB * OWNER_RATES.COIN_MARGIN;
+    ledger.coinSalesGrossETB += grossETB;
+    ledger.coinMarginOwnerETB += marginETB;
+    points += ptsSold;
+    updateWalletUI();
+    updateOwnerDashboard();
+    showToast(`+${ptsSold} pts sold • Margin: ${marginETB.toFixed(1)} ETB`);
+  }
+
+  function simulateAdPayout(grossETB) {
+    const ownerCut = grossETB * OWNER_RATES.AD_OWNER_SHARE;
+    ledger.adGrossETB += grossETB;
+    ledger.adOwnerETB += ownerCut;
+    ledger.adPartnerETB += (grossETB - ownerCut);
+    updateOwnerDashboard();
+    showToast(`Ad ${grossETB} ETB split 50/50`);
+  }
+
+  function withdrawPoints() {
+    const amt = parseInt(document.getElementById('withdrawAmount').value);
+    if (isNaN(amt) || amt < PUBLIC_RULES.MIN_WITHDRAW_PTS) {
+      return showToast(lang === 'am' ? `ዝቅተኛ ${PUBLIC_RULES.MIN_WITHDRAW_PTS} ፖይንት` : `Minimum ${PUBLIC_RULES.MIN_WITHDRAW_PTS} pts`);
+    }
+    if (amt > points) return showToast(lang === 'am' ? 'በቂ ፖይንት የለዎትም' : 'Insufficient points');
+    points -= amt;
+    const grossBirr = amt / PUBLIC_RULES.POINTS_PER_BIRR;
+    const fee = grossBirr * PUBLIC_RULES.WITHDRAW_FEE_RATE;
+    ledger.withdrawFeeOwnerETB += fee;
+    ledger.withdrawPaidOutETB += (grossBirr - fee);
+    updateWalletUI();
+    updateOwnerDashboard();
+    showToast(lang === 'am' ? `የ${(grossBirr - fee).toFixed(1)} ብር ጥያቄ ተልኳል!` : `Withdrawal of ${(grossBirr - fee).toFixed(1)} ETB requested!`);
+  }
+
+  function toggleLanguage() {
+    lang = lang === 'am' ? 'en' : 'am';
+    document.getElementById('langToggle').textContent = lang === 'am' ? 'EN' : 'አማ';
+    document.querySelectorAll('[data-am]').forEach(el => { el.textContent = el.getAttribute(`data-${lang}`); });
+    updateLevelUI();
+    renderRooms('all');
+    if (inRoom) renderAudience();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function renderRooms(filter) {
+    const list = document.getElementById('roomsList');
+    list.innerHTML = '';
+    const filtered = filter === 'all' ? rooms : rooms.filter(r => r.cat === filter);
+    filtered.forEach(r => {
+      const catLabel = r.cat === 'quran' ? (lang==='am'?'ቁርአን':'Quran') : (r.cat === 'edu' ? (lang==='am'?'ትምህርት':'Education') : (lang==='am'?'ጨዋታ':'Game'));
+      list.innerHTML += `
+        <div class="room-card" onclick="openRoom(${r.id})">
+          <div class="room-top">
+            <span class="badge-live"><span class="dot"></span> LIVE</span>
+            <span class="room-cat">${catLabel}</span>
+          </div>
+          <div class="room-title">${r.title}</div>
+          <div class="room-meta">
+            <span>Host: ${r.host} • 🎧 ${r.baseAudience}</span>
+            <button class="btn-join">${lang==='am'?'ግባ':'Join'}</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function filterRooms(cat, btn) {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderRooms(cat);
+  }
+
+  function openRoom(id) {
+    const room = rooms.find(r => r.id === id);
+    inRoom = true;
+    document.getElementById('stageTitle').textContent = room.title;
+    document.getElementById('stageCat').textContent = 'Host: ' + room.host;
+    document.getElementById('hostSeatName').textContent = room.host;
+    renderSeats();
+    renderAudience();
+    document.getElementById('roomStage').classList.add('open');
+  }
+
+  function closeRoom() {
+    inRoom = false;
+    document.getElementById('roomStage').classList.remove('open');
+  }
+
+  function renderSeats() {
+    const grid = document.getElementById('seatsGrid');
+    grid.innerHTML = '';
+    seats.forEach((s, i) => {
+      const seatClass = s.occupied ? 'seat occupied' : 'seat';
+      const micBadge = s.occupied ? `<div class="seat-mic-badge">${s.muted ? '🔇' : '🎙'}</div>` : '';
+      const label = s.occupied ? s.name : (lang === 'am' ? `ወንበር ${i+1}` : `Seat ${i+1}`);
+      grid.innerHTML += `<div class="${seatClass}" onclick="toggleSeat(${i})"><div class="seat-circle">${s.icon}${micBadge}</div><div class="seat-name">${label}</div></div>`;
+    });
+  }
+
+  function renderAudience() {
+    const offSeatYou = mySeatIndex === null ? 1 : 0;
+    const totalAudience = 36 + offSeatYou;
+    document.getElementById('audienceCount').textContent = totalAudience;
+
+    const chips = document.getElementById('audienceChips');
+    chips.innerHTML = '';
+    if (mySeatIndex === null) {
+      chips.innerHTML += `<span class="aud-chip">🎧 ${lang === 'am' ? 'እርስዎ (አድማጭ)' : 'You (Listener)'}</span>`;
+    }
+    sampleListeners.forEach(name => {
+      chips.innerHTML += `<span class="aud-chip">👂 ${name}</span>`;
+    });
+  }
+
+  function toggleSeat(index) {
+    if (seats[index].occupied) {
+      if (mySeatIndex === index) {
+        seats[index] = { name: null, icon: '🪑', occupied: false, muted: false };
+        mySeatIndex = null;
+        showToast(lang==='am' ? 'ከወንበር ተነስተዋል (አሁን አድማጭ ነዎት)' : 'Left seat (now listening)');
+      } else {
+        showToast(lang==='am' ? 'ይህ ወንበር ተይዟል' : 'Seat already taken');
+      }
+    } else {
+      if (mySeatIndex !== null) seats[mySeatIndex] = { name: null, icon: '🪑', occupied: false, muted: false };
+      seats[index] = { name: lang==='am'?'እርስዎ':'You', icon: '😊', occupied: true, muted: isMuted };
+      mySeatIndex = index;
+      showToast(lang==='am' ? `ወንበር ${index+1} ላይ ተቀምጠዋል!` : `Joined seat ${index+1}!`);
+    }
+    renderSeats();
+    renderAudience();
+  }
+
+  function toggleMyMic() {
+    isMuted = !isMuted;
+    document.getElementById('micToggleBtn').textContent = isMuted ? '🔇' : '🎙';
+    if (mySeatIndex !== null) { seats[mySeatIndex].muted = isMuted; renderSeats(); }
+  }
+
+  function raiseHand() {
+    const chat = document.getElementById('stageChat');
+    chat.innerHTML += `<div class="chat-msg"><strong>${lang==='am'?'እርስዎ':'You'}:</strong> ✋ ${lang==='am'?'ወንበር ለመያዝ እጅ አንስተዋል':'Raised hand to request a seat'}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function sendChatMsg() {
+    const input = document.getElementById('chatInput');
+    if (!input.value.trim()) return;
+    const chat = document.getElementById('stageChat');
+    chat.innerHTML += `<div class="chat-msg"><strong>${lang==='am'?'እርስዎ':'You'}:</strong> ${input.value}</div>`;
+    input.value = '';
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addTestXP() { xp += 300; updateLevelUI(); showToast(lang==='am' ? '+300 XP ተጨምሯል!' : '+300 XP added!'); }
+
+  function updateLevelUI() {
+    const lvl = xp >= 1500 ? 3 : (xp >= 500 ? 2 : 1);
+    document.getElementById('levelText').textContent = `Level ${lvl} • ${xp} / 1,500 XP`;
+    document.getElementById('xpBar').style.width = Math.min(100, Math.round((xp / 1500) * 100)) + '%';
+    const btn = document.getElementById('btnCreateRoom');
+    if (lvl >= 3) { btn.textContent = lang === 'am' ? '🚀 ክፍል ክፈት' : '🚀 Launch Room'; btn.disabled = false; }
+    else { btn.textContent = lang === 'am' ? '🔒 ሌቭል 3 ይጠይቃል' : '🔒 Locked (Requires Level 3)'; btn.disabled = true; }
+  }
+
+  function createRoom() {
+    if (xp < 1500) return showToast(lang==='am'?'ሌቭል 3 አልደረሱም!':'Level 3 required!');
+    const title = document.getElementById('newRoomTitle').value.trim();
+    const cat = document.getElementById('newRoomCat').value;
+    if (!title) return showToast(lang==='am'?'የክፍል ርዕስ ያስገቡ':'Enter a room title');
+    rooms.unshift({ id: Date.now(), title, cat, host: 'You', baseAudience: 1 });
+    renderRooms('all');
+    document.getElementById('newRoomTitle').value = '';
+    showToast(lang==='am'?'አዲስ ክፍል ተፈጥሯል!':'Room created!');
+    switchTab('rooms', document.querySelectorAll('.nav-item')[0]);
+  }
+
+  renderRooms('all');
+  updateLevelUI();
+  updateWalletUI();
+  updateOwnerDashboard();
+</script>
+</body>
+</html>
